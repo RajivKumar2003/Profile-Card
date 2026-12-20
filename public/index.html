@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f0f5f7" />
+    <meta
+      name="description"
+      content="A personal profile card for Rajiv Kumar, software engineer and front-end developer."
+    />
+    <title>Rajiv Kumar — Profile</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --page: #b8d0de;
+        --ink: #101820;
+        --muted: #354b60;
+        --surface: #f0f5f7;
+        --line: #7394ac;
+        --accent: #b8d0de;
+        --accent-ink: #101820;
+        --blue: #7394ac;
+        --panel: #101820;
+        --panel-ink: #f0f5f7;
+        --panel-line: #b8d0de;
+        --page-glow: rgb(240 245 247 / 78%);
+        --page-tint: rgb(115 148 172 / 20%);
+        --grid-line: rgb(53 75 96 / 5%);
+        --shadow: 0 28px 80px rgb(16 24 32 / 18%);
+      }
+
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        --page: #101820;
+        --ink: #f0f5f7;
+        --muted: #b8d0de;
+        --surface: #354b60;
+        --line: #7394ac;
+        --accent: #7394ac;
+        --accent-ink: #101820;
+        --blue: #b8d0de;
+        --panel: #101820;
+        --panel-ink: #f0f5f7;
+        --panel-line: #7394ac;
+        --page-glow: rgb(184 208 222 / 10%);
+        --page-tint: rgb(53 75 96 / 24%);
+        --grid-line: rgb(184 208 222 / 4%);
+        --shadow: 0 28px 80px rgb(0 0 0 / 28%);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        padding: 28px clamp(20px, 5vw, 72px) 20px;
+        color: var(--ink);
+        background-color: var(--page);
+        background-image:
+          linear-gradient(115deg, var(--page-glow), transparent 52%, var(--page-tint)),
+          linear-gradient(var(--grid-line) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+        background-size: cover, 34px 34px, 34px 34px;
+        background-repeat: no-repeat, repeat, repeat;
+        font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+        transition:
+          background-color 180ms ease,
+          color 180ms ease;
+      }
+
+      .topbar,
+      .page-foot {
+        width: min(100%, 1120px);
+        margin-inline: auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .wordmark,
+      .page-foot {
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .wordmark {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .wordmark-mark {
+        width: 10px;
+        height: 10px;
+        background: var(--ink);
+        transform: rotate(45deg);
+      }
+
+      .theme-toggle {
+        min-height: 42px;
+        padding: 0 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        color: var(--ink);
+        background: var(--surface);
+        font: inherit;
+        font-size: 12px;
+        font-weight: 650;
+        cursor: pointer;
+        transition:
+          border-color 180ms ease,
+          background-color 180ms ease,
+          transform 180ms ease;
+      }
+
+      .theme-toggle:hover {
+        border-color: var(--muted);
+        transform: translateY(-1px);
+      }
+      .theme-toggle:focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 3px;
+      }
+      .theme-toggle svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      main {
+        display: grid;
+        place-items: center;
+        padding: 54px 0;
+      }
+
+      .profile-card {
+        width: min(100%, 920px);
+        min-height: 470px;
+        display: grid;
+        grid-template-columns: minmax(250px, 0.82fr) minmax(0, 1.18fr);
+        overflow: hidden;
+        border-radius: 8px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+        animation: arrive 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+
+      .portrait-panel {
+        position: relative;
+        min-height: 100%;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        background: linear-gradient(155deg, #354b60, var(--panel) 76%);
+        color: var(--panel-ink);
+      }
+
+      .portrait-panel::before,
+      .portrait-panel::after {
+        content: "";
+        position: absolute;
+        width: 240px;
+        aspect-ratio: 1;
+        border: 1px solid color-mix(in srgb, var(--panel-line) 24%, transparent);
+        border-radius: 50%;
+      }
+
+      .portrait-panel::before {
+        transform: translate(-28px, -20px);
+      }
+      .portrait-panel::after {
+        transform: translate(28px, 20px);
+      }
+
+      .portrait-grid {
+        position: absolute;
+        inset: 0;
+        opacity: 0.18;
+        background: linear-gradient(
+          135deg,
+          transparent 49.8%,
+          var(--panel-line) 50%,
+          transparent 50.2%
+        );
+        background-size: 26px 26px;
+      }
+
+      .model-viewer {
+        position: relative;
+        z-index: 1;
+        width: min(100%, 390px);
+        height: 100%;
+        min-height: 320px;
+      }
+
+      .model-viewer canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        outline: none;
+        touch-action: none;
+        cursor: grab;
+      }
+
+      .model-viewer.is-dragging canvas {
+        cursor: grabbing;
+      }
+
+      .model-fallback {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: clamp(150px, 19vw, 190px);
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        border: 1px solid color-mix(in srgb, var(--panel-line) 45%, transparent);
+        border-radius: 50%;
+        background: var(--accent);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(54px, 8vw, 78px);
+        letter-spacing: 0;
+        transform: translate(-50%, -50%);
+        transition: opacity 240ms ease;
+        pointer-events: none;
+      }
+
+      .model-viewer.is-loaded .model-fallback {
+        opacity: 0;
+      }
+
+      .model-hint {
+        position: absolute;
+        top: 14px;
+        right: 12px;
+        left: 12px;
+        margin: 0;
+        color: var(--panel-ink);
+        font-size: 10px;
+        font-weight: 650;
+        text-align: center;
+      }
+
+      .model-viewer.is-loaded .model-hint {
+        display: none;
+      }
+
+      .portrait-label {
+        position: absolute;
+        z-index: 1;
+        right: 24px;
+        bottom: 23px;
+        left: 24px;
+        display: flex;
+        justify-content: space-between;
+        color: var(--panel-ink);
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .profile-content {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        padding: clamp(32px, 6vw, 68px);
+      }
+
+      .eyebrow {
+        margin: 0 0 24px;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(42px, 6vw, 66px);
+        font-weight: 400;
+        line-height: 0.98;
+        letter-spacing: 0;
+      }
+
+      .role {
+        max-width: 350px;
+        margin: 18px 0 0;
+        color: var(--muted);
+        font-size: 16px;
+        line-height: 1.55;
+      }
+
+      .divider {
+        width: 100%;
+        height: 1px;
+        margin: 32px 0 24px;
+        background: var(--line);
+      }
+
+      .skills-heading {
+        margin: 0 0 14px;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .skills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .skill {
+        padding: 9px 11px;
+        border: 1px solid var(--line);
+        color: var(--ink);
+        background: color-mix(in srgb, var(--accent) 24%, var(--surface));
+        font-size: 12px;
+        line-height: 1;
+      }
+
+      .contact-heading {
+        margin: 24px 0 8px;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .contact-grid {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 16px;
+      }
+
+      .contact-link {
+        min-width: 0;
+        min-height: 42px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        border-bottom: 1px solid var(--line);
+        color: var(--ink);
+        font-size: 11px;
+        line-height: 1.35;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+        transition: color 160ms ease, border-color 160ms ease;
+      }
+
+      .contact-link:hover {
+        color: var(--muted);
+        border-color: currentColor;
+      }
+
+      .contact-link:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 3px;
+      }
+
+      .contact-link svg {
+        width: 16px;
+        height: 16px;
+        flex: 0 0 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .contact-link .brand-icon {
+        stroke-width: 1.4;
+      }
+
+      .page-foot {
+        color: var(--muted);
+        font-size: 9px;
+      }
+      .page-foot span:last-child {
+        color: var(--ink);
+      }
+
+      @keyframes arrive {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @media (max-width: 640px) {
+        body {
+          padding: 18px 16px 16px;
+        }
+        main {
+          padding: 34px 0;
+        }
+        .profile-card {
+          grid-template-columns: 1fr;
+        }
+        .portrait-panel {
+          min-height: 220px;
+        }
+        .portrait-panel::before,
+        .portrait-panel::after {
+          width: 176px;
+        }
+        .model-viewer {
+          min-height: 250px;
+        }
+        .model-fallback {
+          width: 132px;
+          font-size: 52px;
+        }
+        .portrait-label {
+          right: 18px;
+          bottom: 16px;
+          left: 18px;
+        }
+        .profile-content {
+          padding: 32px 24px 36px;
+        }
+        .eyebrow {
+          margin-bottom: 18px;
+        }
+        .divider {
+          margin: 25px 0 20px;
+        }
+        .page-foot {
+          font-size: 8px;
+          letter-spacing: 0.1em;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="wordmark">
+        <span class="wordmark-mark" aria-hidden="true"></span>Field Notes /
+        Profile
+      </div>
+      <button
+        class="theme-toggle"
+        id="theme-toggle"
+        type="button"
+        aria-pressed="false"
+      >
+        <svg
+          id="theme-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4"></circle>
+          <path
+            d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
+          ></path>
+        </svg>
+        <span id="theme-label">Dark mode</span>
+      </button>
+    </header>
+
+    <main>
+      <article class="profile-card" aria-labelledby="profile-name">
+        <div class="portrait-panel">
+          <div class="portrait-grid" aria-hidden="true"></div>
+          <div
+            class="model-viewer"
+            id="model-viewer"
+            role="img"
+            aria-label="Interactive 3D model of Rajiv Kumar. Drag to rotate, or use the arrow keys."
+            aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
+            tabindex="0"
+          >
+            <canvas id="profile-model" aria-hidden="true"></canvas>
+            <div class="model-fallback" aria-hidden="true">RK</div>
+            <p class="model-hint">Add your model at public/profile.glb</p>
+          </div>
+          <div class="portrait-label">
+            <span>Independent / 2026</span><span>01 — 03</span>
+          </div>
+        </div>
+        <div class="profile-content">
+          <p class="eyebrow">Personal profile</p>
+          <h1 id="profile-name">Rajiv<br />Kumar</h1>
+          <p class="role">
+            Software Engineer, Self Taught Artist &amp; Front-end Developer
+          </p>
+          <div class="divider" role="presentation"></div>
+          <h2 class="skills-heading">Selected skills</h2>
+          <div class="skills" aria-label="Technical skills">
+            <span class="skill">Python</span>
+            <span class="skill">Next.JS</span>
+            <span class="skill">Typescript</span>
+            <span class="skill">Three.JS</span>
+            <span class="skill">MySQL</span>
+            <span class="skill">JavaScript</span>
+            <span class="skill">HTML</span>
+            <span class="skill">CSS</span>
+          </div>
+          <h2 class="contact-heading">Contact &amp; links</h2>
+          <nav class="contact-grid" aria-label="Contact and profile links">
+            <a
+              class="contact-link"
+              href="https://www.google.com/maps/search/?api=1&amp;query=Chennai%2C%20Tamil%20Nadu%2C%20India"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+              <span>Chennai, Tamil Nadu, India</span>
+            </a>
+            <a class="contact-link" href="tel:+918903900814">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 3a15 15 0 0 1-9-9l3-2-1-4Z"></path></svg>
+              <span>+91 8903900814</span>
+            </a>
+            <a class="contact-link" href="mailto:rajivkumar21072003@gmail.com">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"></rect><path d="m4 7 8 6 8-6"></path></svg>
+              <span>rajivkumar21072003@gmail.com</span>
+            </a>
+            <a
+              class="contact-link"
+              href="https://www.linkedin.com/in/rajiv-kumar-809bb019b/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M7.5 10v7m0-10v.01M11 17v-7m0 3a3 3 0 0 1 6 0v4"></path></svg>
+              <span>LinkedIn</span>
+            </a>
+            <a
+              class="contact-link"
+              href="https://github.com/RajivKumar2003"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 18v-2.2a2 2 0 0 1 .8-1.6c-2.3-.3-3.8-1.5-3.8-4.1 0-1.1.4-2 1.1-2.7-.2-.8-.1-1.6.2-2.2 1.2 0 2.1.5 2.8 1.1a9 9 0 0 1 5.8 0c.7-.6 1.6-1.1 2.8-1.1.3.6.4 1.4.2 2.2.7.7 1.1 1.6 1.1 2.7 0 2.6-1.5 3.8-3.8 4.1a2 2 0 0 1 .8 1.6V18"></path></svg>
+              <span>GitHub</span>
+            </a>
+            <a
+              class="contact-link"
+              href="https://rajiv-portfolio-pi.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>
+              <span>Portfolio</span>
+            </a>
+          </nav>
+        </div>
+      </article>
+    </main>
+
+    <footer class="page-foot">
+      <span>Rajiv Kumar / personal profile</span
+      ><span>Available for collaboration</span>
+    </footer>
+
+    <script>
+      const root = document.documentElement;
+      const toggle = document.getElementById("theme-toggle");
+      const label = document.getElementById("theme-label");
+      const icon = document.getElementById("theme-icon");
+      const sunIcon =
+        '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>';
+      const moonIcon =
+        '<path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z"></path>';
+
+      let savedTheme;
+      try {
+        savedTheme = localStorage.getItem("profile-card-theme");
+      } catch {}
+      root.dataset.theme =
+        savedTheme ||
+        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
+      function updateToggle() {
+        const dark = root.dataset.theme === "dark";
+        toggle.setAttribute("aria-pressed", String(dark));
+        toggle.setAttribute(
+          "aria-label",
+          dark ? "Switch to light mode" : "Switch to dark mode",
+        );
+        label.textContent = dark ? "Light mode" : "Dark mode";
+        icon.innerHTML = dark ? moonIcon : sunIcon;
+        document.querySelector('meta[name="theme-color"]').content = dark
+          ? "#101820"
+          : "#f0f5f7";
+      }
+
+      updateToggle();
+      toggle.addEventListener("click", () => {
+        root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+        try {
+          localStorage.setItem("profile-card-theme", root.dataset.theme);
+        } catch {}
+        updateToggle();
+      });
+    </script>
+    <script type="module">
+      import {
+        AmbientLight,
+        Box3,
+        DirectionalLight,
+        Group,
+        MathUtils,
+        PerspectiveCamera,
+        Scene,
+        SRGBColorSpace,
+        Vector3,
+        WebGLRenderer,
+      } from "three";
+      import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+      const viewer = document.getElementById("model-viewer");
+      const canvas = document.getElementById("profile-model");
+      const scene = new Scene();
+      const camera = new PerspectiveCamera(35, 1, 0.1, 100);
+      const pivot = new Group();
+      const renderer = new WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+      });
+      const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+      renderer.outputColorSpace = SRGBColorSpace;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      scene.add(new AmbientLight(0xffffff, 1.8));
+
+      const keyLight = new DirectionalLight(0xffffff, 3.2);
+      keyLight.position.set(3, 5, 6);
+      scene.add(keyLight);
+      scene.add(pivot);
+
+      function resizeViewer() {
+        const { width, height } = viewer.getBoundingClientRect();
+        if (!width || !height) return;
+        renderer.setSize(width, height, false);
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        renderer.render(scene, camera);
+      }
+
+      new ResizeObserver(resizeViewer).observe(viewer);
+      resizeViewer();
+
+      let isDragging = false;
+      let lastPointerX = 0;
+      let lastPointerY = 0;
+
+      viewer.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0 && event.pointerType !== "touch") return;
+        event.preventDefault();
+        isDragging = true;
+        lastPointerX = event.clientX;
+        lastPointerY = event.clientY;
+        viewer.classList.add("is-dragging");
+        viewer.setPointerCapture(event.pointerId);
+      });
+
+      viewer.addEventListener("pointermove", (event) => {
+        if (!isDragging) return;
+        const deltaX = event.clientX - lastPointerX;
+        const deltaY = event.clientY - lastPointerY;
+        lastPointerX = event.clientX;
+        lastPointerY = event.clientY;
+        pivot.rotation.y += deltaX * 0.008;
+        pivot.rotation.x = Math.max(
+          -1.2,
+          Math.min(1.2, pivot.rotation.x + deltaY * 0.008),
+        );
+        renderer.render(scene, camera);
+      });
+
+      function stopDragging(event) {
+        isDragging = false;
+        viewer.classList.remove("is-dragging");
+        if (viewer.hasPointerCapture(event.pointerId)) {
+          viewer.releasePointerCapture(event.pointerId);
+        }
+      }
+
+      viewer.addEventListener("pointerup", stopDragging);
+      viewer.addEventListener("pointercancel", stopDragging);
+      viewer.addEventListener("lostpointercapture", () => {
+        isDragging = false;
+        viewer.classList.remove("is-dragging");
+      });
+
+      viewer.addEventListener("keydown", (event) => {
+        const keyRotations = {
+          ArrowLeft: [0, -0.08],
+          ArrowRight: [0, 0.08],
+          ArrowUp: [-0.08, 0],
+          ArrowDown: [0.08, 0],
+        };
+        const rotation = keyRotations[event.key];
+        if (!rotation) return;
+        event.preventDefault();
+        pivot.rotation.x = Math.max(-1.2, Math.min(1.2, pivot.rotation.x + rotation[0]));
+        pivot.rotation.y += rotation[1];
+        renderer.render(scene, camera);
+      });
+
+      async function findModelUrl() {
+        for (const path of ["/profile.glb", "./public/profile.glb"]) {
+          try {
+            const response = await fetch(path, { method: "HEAD" });
+            if (response.ok) return path;
+          } catch {}
+        }
+        return null;
+      }
+
+      findModelUrl()
+        .then((modelUrl) => {
+          if (!modelUrl) return;
+          new GLTFLoader().load(
+            modelUrl,
+            ({ scene: model }) => {
+              const bounds = new Box3().setFromObject(model);
+              const size = bounds.getSize(new Vector3());
+              const center = bounds.getCenter(new Vector3());
+              const scale = 2 / Math.max(size.x, size.y, size.z);
+              const normalizedModel = new Group();
+              normalizedModel.scale.setScalar(scale);
+              normalizedModel.position.copy(center).multiplyScalar(-scale);
+              normalizedModel.add(model);
+              pivot.add(normalizedModel);
+              pivot.rotation.y = Math.PI;
+              camera.position.set(0, 0, 4.4);
+              camera.lookAt(0, 0, 0);
+              viewer.classList.add("is-loaded");
+              resizeViewer();
+
+              let previousTime = 0;
+              renderer.setAnimationLoop((time) => {
+                const delta = previousTime
+                  ? Math.min((time - previousTime) / 1000, 0.05)
+                  : 0;
+                previousTime = time;
+                if (!reducedMotion.matches && !isDragging) {
+                  pivot.rotation.y += delta * 0.22;
+                  pivot.rotation.y = MathUtils.euclideanModulo(
+                    pivot.rotation.y,
+                    Math.PI * 2,
+                  );
+                }
+                renderer.render(scene, camera);
+              });
+            },
+            undefined,
+            (error) => {
+              console.info("Unable to load public/profile.glb", error);
+            },
+          );
+        })
+        .catch(() => {});
+    </script>
+  </body>
+</html>
