@@ -364,12 +364,12 @@
         transition: color 160ms ease, border-color 160ms ease;
       }
 
-      .contact-link:hover {
+      .contact-link[href]:hover {
         color: var(--muted);
         border-color: currentColor;
       }
 
-      .contact-link:focus-visible {
+      .contact-link[href]:focus-visible {
         outline: 2px solid var(--blue);
         outline-offset: 3px;
       }
@@ -541,15 +541,10 @@
           </div>
           <h2 class="contact-heading">Contact &amp; links</h2>
           <nav class="contact-grid" aria-label="Contact and profile links">
-            <a
-              class="contact-link"
-              href="https://www.google.com/maps/search/?api=1&amp;query=Chennai%2C%20Tamil%20Nadu%2C%20India"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <span class="contact-link">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
               <span>Chennai, Tamil Nadu, India</span>
-            </a>
+            </span>
             <a class="contact-link" href="tel:+918903900814">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-3l-5-2-2 3a15 15 0 0 1-9-9l3-2-1-4Z"></path></svg>
               <span>+91 8903900814</span>
@@ -664,7 +659,7 @@
       const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
       renderer.outputColorSpace = SRGBColorSpace;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       scene.add(new AmbientLight(0xffffff, 1.8));
 
       const keyLight = new DirectionalLight(0xffffff, 3.2);
@@ -687,6 +682,55 @@
       let isDragging = false;
       let lastPointerX = 0;
       let lastPointerY = 0;
+      let modelLoaded = false;
+      let spinTimer = null;
+      let lastSpinTime = 0;
+
+      function stopSpin() {
+        if (spinTimer !== null) {
+          window.clearTimeout(spinTimer);
+          spinTimer = null;
+        }
+      }
+
+      function startSpin() {
+        if (
+          spinTimer !== null ||
+          !modelLoaded ||
+          isDragging ||
+          document.hidden ||
+          reducedMotion.matches
+        ) {
+          return;
+        }
+        spinTimer = window.setTimeout(renderSpinFrame, 1000 / 30);
+      }
+
+      function renderSpinFrame() {
+        spinTimer = null;
+        if (isDragging || document.hidden || reducedMotion.matches) return;
+        const now = performance.now();
+        const delta = lastSpinTime
+          ? Math.min((now - lastSpinTime) / 1000, 0.05)
+          : 0;
+        lastSpinTime = now;
+        pivot.rotation.y = MathUtils.euclideanModulo(
+          pivot.rotation.y + delta * 0.22,
+          Math.PI * 2,
+        );
+        renderer.render(scene, camera);
+        startSpin();
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) stopSpin();
+        else startSpin();
+      });
+
+      reducedMotion.addEventListener("change", () => {
+        if (reducedMotion.matches) stopSpin();
+        else startSpin();
+      });
 
       viewer.addEventListener("pointerdown", (event) => {
         if (event.button !== 0 && event.pointerType !== "touch") return;
@@ -696,6 +740,7 @@
         lastPointerY = event.clientY;
         viewer.classList.add("is-dragging");
         viewer.setPointerCapture(event.pointerId);
+        stopSpin();
       });
 
       viewer.addEventListener("pointermove", (event) => {
@@ -718,6 +763,8 @@
         if (viewer.hasPointerCapture(event.pointerId)) {
           viewer.releasePointerCapture(event.pointerId);
         }
+        lastSpinTime = 0;
+        startSpin();
       }
 
       viewer.addEventListener("pointerup", stopDragging);
@@ -725,6 +772,8 @@
       viewer.addEventListener("lostpointercapture", () => {
         isDragging = false;
         viewer.classList.remove("is-dragging");
+        lastSpinTime = 0;
+        startSpin();
       });
 
       viewer.addEventListener("keydown", (event) => {
@@ -770,24 +819,10 @@
               pivot.rotation.y = Math.PI;
               camera.position.set(0, 0, 4.4);
               camera.lookAt(0, 0, 0);
+              modelLoaded = true;
               viewer.classList.add("is-loaded");
               resizeViewer();
-
-              let previousTime = 0;
-              renderer.setAnimationLoop((time) => {
-                const delta = previousTime
-                  ? Math.min((time - previousTime) / 1000, 0.05)
-                  : 0;
-                previousTime = time;
-                if (!reducedMotion.matches && !isDragging) {
-                  pivot.rotation.y += delta * 0.22;
-                  pivot.rotation.y = MathUtils.euclideanModulo(
-                    pivot.rotation.y,
-                    Math.PI * 2,
-                  );
-                }
-                renderer.render(scene, camera);
-              });
+              startSpin();
             },
             undefined,
             (error) => {
