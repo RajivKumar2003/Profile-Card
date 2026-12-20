@@ -95,6 +95,21 @@
         align-items: center;
         gap: 10px;
       }
+
+      .topbar-brand {
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: clamp(12px, 2.5vw, 24px);
+      }
+
+      .local-clock {
+        color: var(--muted);
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
       .wordmark-mark {
         width: 10px;
         height: 10px;
@@ -133,6 +148,59 @@
       .theme-toggle svg {
         width: 16px;
         height: 16px;
+      }
+
+      .resume-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .resume-download {
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 13px;
+        border: 1px solid var(--ink);
+        border-radius: 3px;
+        color: var(--surface);
+        background: var(--ink);
+        font-size: 12px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: transform 160ms ease, opacity 160ms ease;
+      }
+
+      .resume-download[href]:hover {
+        transform: translateY(-1px);
+      }
+
+      .resume-download:focus-visible {
+        outline: 2px solid var(--blue);
+        outline-offset: 3px;
+      }
+
+      .resume-download[aria-disabled="true"] {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .resume-download svg {
+        width: 15px;
+        height: 15px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .resume-status {
+        color: var(--muted);
+        font-size: 10px;
       }
 
       main {
@@ -473,8 +541,11 @@
   </head>
   <body>
     <header class="topbar">
-      <div class="wordmark">
-        <span class="wordmark-mark" aria-hidden="true"></span>Profile Card
+      <div class="topbar-brand">
+        <div class="wordmark">
+          <span class="wordmark-mark" aria-hidden="true"></span>Profile Card
+        </div>
+        <time class="local-clock" id="local-clock" aria-label="Local time"></time>
       </div>
       <button
         class="theme-toggle"
@@ -525,19 +596,34 @@
           <p class="eyebrow">Personal profile</p>
           <h1 id="profile-name">Rajiv<br />Kumar</h1>
           <p class="role">
-            Software Engineer, Self Taught Artist &amp; Front-end Developer
+            Software Engineer, Self Taught Artist &amp; Full Stack Developer
           </p>
+          <div class="resume-actions">
+            <a
+              class="resume-download"
+              id="resume-download"
+              aria-disabled="true"
+              tabindex="-1"
+              download="Rajiv-Kumar-Resume.pdf"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"></path></svg>
+              <span>Download Resume</span>
+            </a>
+          </div>
           <div class="divider" role="presentation"></div>
           <h2 class="skills-heading">Selected skills</h2>
           <div class="skills" aria-label="Technical skills">
             <span class="skill">Python</span>
             <span class="skill">Next.JS</span>
+            <span class="skill">React</span>
             <span class="skill">Typescript</span>
             <span class="skill">Three.JS</span>
             <span class="skill">MySQL</span>
             <span class="skill">JavaScript</span>
             <span class="skill">HTML</span>
             <span class="skill">CSS</span>
+            <span class="skill">GIT</span>
+
           </div>
           <h2 class="contact-heading">Contact &amp; links</h2>
           <nav class="contact-grid" aria-label="Contact and profile links">
@@ -629,6 +715,43 @@
           localStorage.setItem("profile-card-theme", root.dataset.theme);
         } catch {}
         updateToggle();
+      });
+    </script>
+    <script>
+      const localClock = document.getElementById("local-clock");
+      const localTimeFormatter = new Intl.DateTimeFormat(undefined, {
+        hour: "numeric",
+        minute: "2-digit",
+        second: "2-digit",
+      });
+
+      function updateLocalClock() {
+        const now = new Date();
+        localClock.dateTime = now.toISOString();
+        localClock.textContent = localTimeFormatter.format(now);
+        window.setTimeout(updateLocalClock, 1000 - (Date.now() % 1000));
+      }
+
+      updateLocalClock();
+
+      const resumeDownload = document.getElementById("resume-download");
+      const resumeStatus = document.getElementById("resume-status");
+
+      async function findResumeUrl() {
+        for (const path of ["/resume.pdf", "./public/resume.pdf"]) {
+          try {
+            const response = await fetch(path, { method: "HEAD" });
+            if (response.ok) return path;
+          } catch {}
+        }
+        return null;
+      }
+
+      findResumeUrl().then((path) => {
+        if (!path) return;
+        resumeDownload.href = path;
+        resumeDownload.tabIndex = 0;
+        resumeDownload.setAttribute("aria-disabled", "false");
       });
     </script>
     <script type="module">
